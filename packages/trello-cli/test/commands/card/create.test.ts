@@ -1,7 +1,7 @@
 import { runCommand } from "@oclif/test";
 import Config from "@trello-cli/config";
 import { ux } from "@oclif/core";
-import { Readable } from "stream";
+import { mockStdin } from "../../mockStdin";
 
 const createCard = jest.fn();
 
@@ -24,8 +24,6 @@ jest.mock("@trello-cli/cache", () => {
   };
 });
 
-const originalStdin = Object.getOwnPropertyDescriptor(process, "stdin")!;
-
 beforeEach(() => {
   jest
     .spyOn(Config.prototype, "getToken")
@@ -41,16 +39,12 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  Object.defineProperty(process, "stdin", originalStdin);
   jest.restoreAllMocks();
 });
 
 describe("card:create", () => {
   it("reads the description from STDIN", async () => {
-    Object.defineProperty(process, "stdin", {
-      configurable: true,
-      value: Readable.from(["line one\nline two\n"]),
-    });
+    mockStdin(["line one\nline two\n"]);
 
     const { error } = await runCommand([
       "card:create",

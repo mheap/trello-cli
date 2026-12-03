@@ -1,7 +1,7 @@
 import { runCommand } from "@oclif/test";
 import Config from "@trello-cli/config";
 import { ux } from "@oclif/core";
-import { Readable } from "stream";
+import { mockStdin } from "../../mockStdin";
 
 const mockCard = {
   id: "card123",
@@ -37,8 +37,6 @@ jest.mock("@trello-cli/cache", () => {
   };
 });
 
-const originalStdin = Object.getOwnPropertyDescriptor(process, "stdin")!;
-
 let stdoutSpy: jest.SpyInstance;
 
 beforeEach(() => {
@@ -58,7 +56,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  Object.defineProperty(process, "stdin", originalStdin);
   jest.restoreAllMocks();
 });
 
@@ -205,10 +202,7 @@ describe("card:update", () => {
   });
 
   it("reads the description from STDIN", async () => {
-    Object.defineProperty(process, "stdin", {
-      configurable: true,
-      value: Readable.from(["line one\nline two\n"]),
-    });
+    mockStdin(["line one\nline two\n"]);
 
     await run([
       "--board", "MyBoard",
@@ -224,10 +218,7 @@ describe("card:update", () => {
   });
 
   it("does not update the card when STDIN is empty", async () => {
-    Object.defineProperty(process, "stdin", {
-      configurable: true,
-      value: Readable.from([]),
-    });
+    mockStdin([]);
 
     await expect(
       run([
