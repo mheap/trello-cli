@@ -1,6 +1,7 @@
 import { runCommand } from "@oclif/test";
 import Config from "@trello-cli/config";
 import { ux } from "@oclif/core";
+import { Readable } from "stream";
 
 const mockCard = {
   id: "card123",
@@ -36,6 +37,8 @@ jest.mock("@trello-cli/cache", () => {
   };
 });
 
+const originalStdin = Object.getOwnPropertyDescriptor(process, "stdin")!;
+
 let stdoutSpy: jest.SpyInstance;
 
 beforeEach(() => {
@@ -55,6 +58,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  Object.defineProperty(process, "stdin", originalStdin);
   jest.restoreAllMocks();
 });
 
@@ -198,5 +202,41 @@ describe("card:update", () => {
 
     expect(getListCards).toHaveBeenCalledWith({ id: "list123" });
     expect(updateCard.mock.calls[0][0].id).toBe("card123");
+  });
+
+  it("reads the description from STDIN", async () => {
+    Object.defineProperty(process, "stdin", {
+      configurable: true,
+      value: Readable.from(["line one\nline two\n"]),
+    });
+
+    await run([
+      "--board", "MyBoard",
+      "--list", "ToDo",
+      "--card", "TestCard",
+      "--description", "-",
+    ]);
+
+    expect(updateCard).toHaveBeenCalledWith({
+      id: "card123",
+      desc: "line one\nline two",
+    });
+  });
+
+  it("does not update the card when STDIN is empty", async () => {
+    Object.defineProperty(process, "stdin", {
+      configurable: true,
+      value: Readable.from([]),
+    });
+
+    await expect(
+      run([
+        "--board", "MyBoard",
+        "--list", "ToDo",
+        "--card", "TestCard",
+        "--description", "-",
+      ])
+    ).rejects.toThrow("No text received on STDIN");
+    expect(updateCard).not.toHaveBeenCalled();
   });
 });

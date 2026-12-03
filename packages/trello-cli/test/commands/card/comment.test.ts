@@ -1,6 +1,7 @@
 import { runCommand } from "@oclif/test";
 import Config from "@trello-cli/config";
 import { ux } from "@oclif/core";
+import { Readable } from "stream";
 
 const mockComment = {
   id: "comment1",
@@ -34,6 +35,8 @@ jest.mock("@trello-cli/cache", () => {
   };
 });
 
+const originalStdin = Object.getOwnPropertyDescriptor(process, "stdin")!;
+
 let stdoutSpy: jest.SpyInstance;
 
 beforeEach(() => {
@@ -53,6 +56,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  Object.defineProperty(process, "stdin", originalStdin);
   jest.restoreAllMocks();
 });
 
@@ -109,5 +113,26 @@ describe("card:comment", () => {
     expect(output.text).toBe("This is a comment");
     expect(output.date).toBe("2026-01-15T10:00:00.000Z");
     expect(output.memberCreator).toBe("John Doe");
+  });
+
+  it("reads the text from STDIN", async () => {
+    Object.defineProperty(process, "stdin", {
+      configurable: true,
+      value: Readable.from(["line one\nline two\n"]),
+    });
+
+    const { error } = await runCommand([
+      "card:comment",
+      "--board", "MyBoard",
+      "--list", "ToDo",
+      "--card", "TestCard",
+      "--text", "-",
+    ]);
+
+    expect(error).toBeUndefined();
+    expect(addCardComment).toHaveBeenCalledWith({
+      id: "card123",
+      text: "line one\nline two",
+    });
   });
 });

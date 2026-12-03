@@ -2,6 +2,7 @@ import { BaseCommand } from "../../BaseCommand";
 import { Flags } from "@oclif/core";
 import * as chrono from "chrono-node";
 import { listReferenceFlags } from "../../selectors";
+import { textFlag } from "../../stdin";
 
 export default class Create extends BaseCommand<typeof Create> {
   static description = "Create a card";
@@ -11,7 +12,7 @@ export default class Create extends BaseCommand<typeof Create> {
     position: Flags.option({ options: ["top", "bottom"] as const, default: "bottom" })(),
     label: Flags.string({ multiple: true }),
     due: Flags.string(),
-    description: Flags.string(),
+    description: textFlag({ description: "Card description, or - to read it from STDIN" }),
   };
 
   async run(): Promise<void> {

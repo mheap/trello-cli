@@ -57,6 +57,16 @@ Commands that operate on one board, list, or card accept either its direct `--id
 - `trello card:archive` — Archive a card. Flags: `--board`, `--list`, `--card`
 - `trello card:delete` — Delete a card. Flags: `--board`, `--list`, `--card`
 
+#### Reading text from STDIN
+
+Pass `-` as the value of `--description` (`card:create`, `card:update`) or `--text` (`card:comment`) to read it from STDIN:
+
+```bash
+cat card-content.txt | trello card:create --board "Inbox" --list "Inbox" --name "My card" --description -
+```
+
+Trailing newlines are removed. Empty or whitespace-only input is an error.
+
 ### Updating boards, lists, and labels
 
 - `trello board:update` — Update a board's name or description. Selector: `--id` or `--board`. Flags: `--name`, `--description`
