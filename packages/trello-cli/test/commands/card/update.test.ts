@@ -1,6 +1,7 @@
 import { runCommand } from "@oclif/test";
 import Config from "@trello-cli/config";
 import { ux } from "@oclif/core";
+import { mockStdin } from "../../mockStdin";
 
 const mockCard = {
   id: "card123",
@@ -198,5 +199,35 @@ describe("card:update", () => {
 
     expect(getListCards).toHaveBeenCalledWith({ id: "list123" });
     expect(updateCard.mock.calls[0][0].id).toBe("card123");
+  });
+
+  it("reads the description from STDIN", async () => {
+    mockStdin(["line one\nline two\n"]);
+
+    await run([
+      "--board", "MyBoard",
+      "--list", "ToDo",
+      "--card", "TestCard",
+      "--description", "-",
+    ]);
+
+    expect(updateCard).toHaveBeenCalledWith({
+      id: "card123",
+      desc: "line one\nline two",
+    });
+  });
+
+  it("does not update the card when STDIN is empty", async () => {
+    mockStdin([]);
+
+    await expect(
+      run([
+        "--board", "MyBoard",
+        "--list", "ToDo",
+        "--card", "TestCard",
+        "--description", "-",
+      ])
+    ).rejects.toThrow("No text received on STDIN");
+    expect(updateCard).not.toHaveBeenCalled();
   });
 });

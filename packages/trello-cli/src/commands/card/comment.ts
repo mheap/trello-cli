@@ -1,6 +1,6 @@
 import { BaseCommand } from "../../BaseCommand";
-import { Flags } from "@oclif/core";
 import { cardSelectorFlags } from "../../selectors";
+import { textFlag } from "../../stdin";
 
 export default class CardComment extends BaseCommand<typeof CardComment> {
   static description = "Add a comment to a card";
@@ -8,7 +8,7 @@ export default class CardComment extends BaseCommand<typeof CardComment> {
 
   static flags = {
     ...cardSelectorFlags(),
-    text: Flags.string({ required: true }),
+    text: textFlag({ required: true, description: "Comment text, or - to read it from STDIN" }),
   };
 
   async run(): Promise<void> {

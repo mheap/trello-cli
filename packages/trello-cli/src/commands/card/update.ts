@@ -2,6 +2,7 @@ import { BaseCommand } from "../../BaseCommand";
 import { Flags } from "@oclif/core";
 import * as chrono from "chrono-node";
 import { cardSelectorFlags } from "../../selectors";
+import { textFlag } from "../../stdin";
 
 export default class Update extends BaseCommand<typeof Update> {
   static description = "Update a card";
@@ -10,7 +11,7 @@ export default class Update extends BaseCommand<typeof Update> {
   static flags = {
     ...cardSelectorFlags(),
     name: Flags.string({ char: "n", description: "New name for the card" }),
-    description: Flags.string(),
+    description: textFlag({ description: "New description, or - to read it from STDIN" }),
     due: Flags.string(),
     "clear-due": Flags.boolean({
       description: "Remove the due date",
